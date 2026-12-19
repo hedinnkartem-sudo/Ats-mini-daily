@@ -9,6 +9,8 @@
 #include <nvs_flash.h>
 #include <qrcode.h>
 
+#define MY_GITHUB_URL "https://github.com"
+
 static void displayQRCode(esp_qrcode_handle_t qrcode)
 {
   int size = esp_qrcode_get_size(qrcode);
@@ -16,7 +18,7 @@ static void displayQRCode(esp_qrcode_handle_t qrcode)
   for(int y = 0 ; y < size ; y++)
     for(int x = 0 ; x < size ; x++)
       if(esp_qrcode_get_module(qrcode, x, y))
-        spr.fillRect(2 + x * 4, 170 - 2 - size * 4 + y * 4, 4, 4, TH.text);
+        spr.fillRect(4 + x * 4, 168 - size * 4 + y * 4, 4, 4, TH.text);
 }
 
 static void drawAboutCommon(uint8_t arrow)
@@ -27,94 +29,58 @@ static void drawAboutCommon(uint8_t arrow)
 
   spr.setTextDatum(TL_DATUM);
   spr.setTextColor(TH.text_muted);
-  spr.drawString(RECEIVER_DESC, 0, 0, FONT_LARGE);
-  spr.setTextColor(TH.text);
-  spr.drawString(getVersion(), 2, 25, FONT_SMALL);
+  spr.drawString("ATS-MINI DOKI ED.", 0, 0, FONT_LARGE);
+  spr.setTextColor(TH.rds_text);
+  spr.drawString("Mod by hedinnkartem-sudo", 2, 25, FONT_SMALL);
 }
 
 //
-// Show HELP screen
+// Page 0: QR-код на твой GitHub
 //
 void drawAboutHelp(uint8_t arrow)
 {
   drawAboutCommon(arrow);
   esp_qrcode_config_t qrcode_config = ESP_QRCODE_CONFIG_DEFAULT();
   qrcode_config.display_func = displayQRCode;
-  esp_qrcode_generate(&qrcode_config, MANUAL_URL);
-  spr.drawString("Scan the QR code to read", 130, 70 + 16 * -1, FONT_SMALL);
-  spr.drawString("the User Manual.", 130, 70 + 16 * 0, FONT_SMALL);
-  spr.drawString("Click the encoder button", 130, 70 + 16 * 1, FONT_SMALL);
-  spr.drawString("to continue.", 130, 70 + 16 * 2, FONT_SMALL);
-  if(arrow)
-  {
-    spr.drawString("Rotate the encoder to see", 130, 70 + 16 * 3, FONT_SMALL);
-    spr.drawString("the next page.", 130, 70 + 16 * 4, FONT_SMALL);
-  }
-  else
-  {
-    spr.drawString("To see this screen again,", 130, 70 + 16 * 4, FONT_SMALL);
-    spr.drawString("go to Menu->Settings->About.", 130, 70 + 16 * 5, FONT_SMALL);
-  }
+  esp_qrcode_generate(&qrcode_config, MY_GITHUB_URL);
+
+  spr.setTextColor(TH.text);
+  spr.drawString("Scan QR for my GitHub:", 134, 54, FONT_SMALL);
+  spr.setTextColor(TH.rds_text);
+  spr.drawString("hedinnkartem-sudo", 134, 72, FONT_SMALL);
+  spr.setTextColor(TH.text_muted);
+  spr.drawString("Turn knob -> Game / Info", 134, 102, FONT_SMALL);
+  spr.drawString("Click knob -> Exit", 134, 120, FONT_SMALL);
   spr.pushSprite(0, 0);
 }
 
 //
-// Show SYSTEM screen
+// Page 1: SYSTEM screen
 //
 static void drawAboutSystem(uint8_t arrow)
 {
   drawAboutCommon(arrow);
 
   char text[100];
-  sprintf(
-    text,
-    "CPU: %s r%i, %lu MHz",
-    ESP.getChipModel(),
-    ESP.getChipRevision(),
-    ESP.getCpuFreqMHz()
-  );
-  spr.drawString(text, 2, 70 + 16 * -1, FONT_SMALL);
+  sprintf(text, "CPU: %s r%i, %lu MHz", ESP.getChipModel(), ESP.getChipRevision(), ESP.getCpuFreqMHz());
+  spr.setTextColor(TH.text);
+  spr.drawString(text, 2, 54, FONT_SMALL);
 
   sprintf(
     text,
-    "FLASH: %luM, %luk (%luk), FS %luk (%luk)",
+    "FLASH: %luM, FREE %luk, PSRAM %luk",
     ESP.getFlashChipSize() / (1024U * 1024U),
-    ESP.getFreeSketchSpace() / 1024U,
     (ESP.getFreeSketchSpace() - ESP.getSketchSize()) / 1024U,
-    (unsigned long)LittleFS.totalBytes() / 1024U,
-    (unsigned long)(LittleFS.totalBytes() - LittleFS.usedBytes()) / 1024U
+    ESP.getFreePsram() / 1024U
   );
-  spr.drawString(text, 2, 70 + 16 * 0, FONT_SMALL);
-
-  nvs_stats_t nvs_stats;
-  nvs_get_stats(STORAGE_PARTITION, &nvs_stats);
-  sprintf(
-    text,
-    "NVS: TOTAL %u, USED %u, FREE %u",
-    nvs_stats.total_entries,
-    nvs_stats.used_entries,
-    nvs_stats.free_entries
-  );
-  spr.drawString(text, 2, 70 + 16 * 1, FONT_SMALL);
-
-  sprintf(
-    text,
-    "MEM: HEAP %luk (%luk), PSRAM %luk (%luk)",
-    ESP.getHeapSize()/1024U, ESP.getFreeHeap()/1024U,
-    ESP.getPsramSize()/1024U, ESP.getFreePsram()/1024U
-  );
-  spr.drawString(text, 2, 70 + 16 * 2, FONT_SMALL);
-
-  sprintf(
-    text,
-    "Display ID: %06lX",
-    (unsigned long)tft.getDisplayId()
-  );
-  spr.drawString(text, 2, 70 + 16 * 3, FONT_SMALL);
+  spr.drawString(text, 2, 72, FONT_SMALL);
 
   char *ip = getWiFiIPAddress();
-  sprintf(text, "WiFi MAC: %s%s%s", getMACAddress(), *ip ? ", IP: " : "", *ip ? ip : "");
-  spr.drawString(text, 2, 70 + 16 * 4, FONT_SMALL);
+  sprintf(text, "MAC: %s%s%s", getMACAddress(), *ip ? " | " : "", *ip ? ip : "");
+  spr.drawString(text, 2, 90, FONT_SMALL);
+
+  spr.setTextColor(TH.rds_text);
+  spr.drawString("Turn right -> Mini-Game!", 2, 118, FONT_SMALL);
 
   for(int i=0 ; i<8 ; i++)
   {
@@ -125,16 +91,96 @@ static void drawAboutSystem(uint8_t arrow)
 }
 
 //
-// Show AUTHORS screen
+// Page 2: Встроенная мини-игра ARKANOID (управление энкодером!)
 //
-static void drawAboutAuthors(uint8_t arrow)
+static void drawAboutGame()
 {
-  drawAboutCommon(arrow);
-  spr.drawString(FIRMWARE_URL, 2, 25 + 16, FONT_SMALL);
-  spr.drawString(AUTHORS_LINE1, 2, 70, FONT_SMALL);
-  spr.drawString(AUTHORS_LINE2, 2, 70 + 16, FONT_SMALL);
-  spr.drawString(AUTHORS_LINE3, 2, 70 + 16 * 2, FONT_SMALL);
-  spr.drawString(AUTHORS_LINE4, 2, 70 + 16 * 3, FONT_SMALL);
+  static bool inited = false;
+  static float padX = 135.0f;
+  static float bx = 160.0f, by = 120.0f;
+  static float vx = 2.6f, vy = -2.6f;
+  static uint16_t score = 0;
+  static uint8_t bricks[4][8];
+
+  auto resetGame = [&]() {
+    padX = 135.0f;
+    bx = 160.0f; by = 120.0f;
+    vx = 2.6f; vy = -2.6f;
+    score = 0;
+    for(int r = 0; r < 4; r++)
+      for(int c = 0; c < 8; c++)
+        bricks[r][c] = 1;
+    inited = true;
+  };
+
+  if(!inited) resetGame();
+
+  // Читаем поворот энкодера напрямую для плавного управления платформой
+  uint32_t counts = consumeEncoderCounts();
+  int16_t enc = (int16_t)(counts & 0xFFFF);
+  if(enc)
+  {
+    padX += enc * 16.0f;
+    if(padX < 4.0f) padX = 4.0f;
+    if(padX > 266.0f) padX = 266.0f;
+  }
+
+  // Движение шарика
+  bx += vx;
+  by += vy;
+  if(bx <= 5.0f || bx >= 315.0f) vx = -vx;
+  if(by <= 20.0f) vy = -vy;
+
+  // Отскок от платформы
+  if(by >= 153.0f && by <= 160.0f && bx >= padX - 4.0f && bx <= padX + 54.0f)
+  {
+    vy = -fabs(vy);
+    vx = ((bx - (padX + 25.0f)) / 25.0f) * 3.2f;
+  }
+
+  // Блоки
+  bool left = false;
+  uint16_t colors[4] = { TH.text_warn, TH.scale_pointer, TH.rds_text, TH.smeter_bar };
+  for(int r = 0; r < 4; r++)
+  {
+    for(int c = 0; c < 8; c++)
+    {
+      if(!bricks[r][c]) continue;
+      left = true;
+      int rx = 8 + c * 38;
+      int ry = 24 + r * 12;
+      if(bx >= rx && bx <= rx + 35 && by >= ry && by <= ry + 9)
+      {
+        bricks[r][c] = 0;
+        vy = -vy;
+        score += 10;
+      }
+      else
+      {
+        spr.fillRoundRect(rx, ry, 35, 9, 2, colors[r]);
+      }
+    }
+  }
+
+  if(!left || by > 170.0f) resetGame();
+
+  // Верхняя панель игры
+  spr.fillRect(0, 0, 320, 17, TH.menu_bg);
+  spr.drawLine(0, 17, 320, 17, TH.menu_border);
+  spr.setTextDatum(TL_DATUM);
+  spr.setTextColor(TH.menu_hdr);
+  spr.drawString("ARKANOID (Click to Exit)", 6, 3, FONT_SMALL);
+
+  spr.setTextDatum(TR_DATUM);
+  spr.setTextColor(TH.rds_text);
+  char buf[16];
+  snprintf(buf, sizeof(buf), "Score:%u", score);
+  spr.drawString(buf, 314, 3, FONT_SMALL);
+
+  // Платформа и шарик
+  spr.fillRoundRect((int)padX, 156, 50, 6, 3, TH.freq_text);
+  spr.fillCircle((int)bx, (int)by, 3, TH.scale_pointer);
+
   spr.pushSprite(0, 0);
 }
 
@@ -146,8 +192,8 @@ void drawAbout()
   switch(doAbout(0))
   {
     case 0: drawAboutHelp(1); break;
-    case 1: drawAboutAuthors(3); break;
-    case 2: drawAboutSystem(2); break;
+    case 1: drawAboutSystem(3); break;
+    case 2: drawAboutGame(); break;
     default: break;
   }
 }
