@@ -11,6 +11,9 @@
 
 #define MY_GITHUB_URL "https://github.com"
 
+extern volatile int16_t encoderCount;
+extern volatile int16_t encoderCountAccel;
+
 static void displayQRCode(esp_qrcode_handle_t qrcode)
 {
   int size = esp_qrcode_get_size(qrcode);
@@ -116,8 +119,9 @@ static void drawAboutGame()
   if(!inited) resetGame();
 
   // Читаем поворот энкодера напрямую для плавного управления платформой
-  uint32_t counts = consumeEncoderCounts();
-  int16_t enc = (int16_t)(counts & 0xFFFF);
+  int16_t enc = encoderCount;
+  encoderCount = 0;
+  encoderCountAccel = 0;
   if(enc)
   {
     padX += enc * 16.0f;
