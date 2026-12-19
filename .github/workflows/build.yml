@@ -17,12 +17,17 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Prepare sketch folder
+        run: |
+          mkdir -p ats-mini
+          find . -maxdepth 1 -type f ! -name 'README.md' -exec cp {} ats-mini/ \;
+
       - name: Compile firmware
         uses: arduino/compile-sketches@v1
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           sketch-paths: |
-            - .
+            - ats-mini
           fqbn: esp32:esp32:esp32s3:CDCOnBoot=cdc,FlashSize=16M,PSRAM=opi,CPUFreq=80,USBMode=hwcdc,FlashMode=qio,PartitionScheme=custom,DebugLevel=none
           cli-compile-flags: |
             - --jobs
@@ -38,4 +43,4 @@ jobs:
         with:
           if-no-files-found: error
           name: ats-mini-v4-st7789-binaries
-          path: build/esp32.esp32.esp32s3/*.bin
+          path: ats-mini/build/esp32.esp32.esp32s3/*.bin
