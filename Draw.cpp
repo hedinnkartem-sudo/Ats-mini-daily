@@ -7,6 +7,9 @@
 #include "Draw.h"
 #include "DokiWallpapers.h"
 
+static LGFX_Sprite bgCache(&tft);
+static int cachedWpIdx = -1;
+
 void drawSaveIndicator(int x, int y)
 {
   if(prefsAreWritten() || switchThemeEditor())
@@ -356,11 +359,25 @@ void drawScreen()
 {
   if(sleepOn()) return;
 
-  spr.fillSprite(TH.bg);
   if(doki_wp_count > 0)
   {
-    size_t wpIdx = themeIdx % doki_wp_count;
-    spr.drawJpg(doki_wps[wpIdx], doki_wp_lens[wpIdx], 0, 0);
+    int wpIdx = (int)(themeIdx % doki_wp_count);
+    if(cachedWpIdx != wpIdx)
+    {
+      if(!bgCache.width())
+      {
+        bgCache.setColorDepth(16);
+        bgCache.setPsram(true);
+        bgCache.createSprite(320, 170);
+      }
+      bgCache.drawJpg(doki_wps[wpIdx], doki_wp_lens[wpIdx], 0, 0);
+      cachedWpIdx = wpIdx;
+    }
+    bgCache.pushSprite(&spr, 0, 0);
+  }
+  else
+  {
+    spr.fillSprite(TH.bg);
   }
 
   if(currentCmd==CMD_ABOUT)
