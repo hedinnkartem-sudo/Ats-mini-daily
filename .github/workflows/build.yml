@@ -37,7 +37,7 @@ jobs:
                   nw, nh = int(img.width * ratio), int(img.height * ratio)
                   img = img.resize((nw, nh), Image.Resampling.LANCZOS)
                   left = (nw - tw) // 2
-                  top = max(0, (nh - th) // 3)
+                  top = max(0, int((nh - th) * 0.65))
                   img = img.crop((left, top, left + tw, top + th))
                   img = ImageEnhance.Brightness(img).enhance(0.82)
                   buf = io.BytesIO()
