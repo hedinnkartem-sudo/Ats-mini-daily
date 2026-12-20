@@ -37,7 +37,12 @@ jobs:
                   nw, nh = int(img.width * ratio), int(img.height * ratio)
                   img = img.resize((nw, nh), Image.Resampling.LANCZOS)
                   left = (nw - tw) // 2
-                  top = max(0, int((nh - th) * 0.65))
+                  if idx == 1:
+                      top = 0 # Моника (2-я картинка): берём самый верх, чтобы голова была полностью в кадре
+                  elif img.height > img.width:
+                      top = max(0, int((nh - th) * 0.65)) # Вертикальные кадры с поездами: смещаем вниз на поезда
+                  else:
+                      top = max(0, (nh - th) // 3) # Остальные горизонтальные кадры: стандартно
                   img = img.crop((left, top, left + tw, top + th))
                   img = ImageEnhance.Brightness(img).enhance(0.82)
                   buf = io.BytesIO()
