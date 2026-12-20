@@ -5,15 +5,12 @@
 #include "Menu.h"
 #include "BleMode.h"
 #include "Draw.h"
+#include "DokiWallpapers.h"
 
-//
-// Draw preferences write indicator
-//
 void drawSaveIndicator(int x, int y)
 {
   if(prefsAreWritten() || switchThemeEditor())
   {
-    // Draw preferences write request icon
     spr.fillRect(x+3, y+2, 3, 5, TH.save_icon);
     spr.fillTriangle(x+1, y+7, x+7, y+7, x+4, y+10, TH.save_icon);
     spr.drawLine(x, y+12, x, y+13, TH.save_icon);
@@ -22,19 +19,12 @@ void drawSaveIndicator(int x, int y)
   }
 }
 
-//
-// Draw Bluetooth indicator
-//
 void drawBleIndicator(int x, int y)
 {
   int8_t status = getBleStatus();
-
-  // If need to draw BLE icon...
   if(status || switchThemeEditor())
   {
     uint16_t color = (status>0) ? TH.rf_icon_conn : TH.rf_icon;
-
-    // For the editor, alternate between BLE states every ~8 seconds
     if(switchThemeEditor())
       color = millis()&0x2000? TH.rf_icon_conn : TH.rf_icon;
 
@@ -46,19 +36,12 @@ void drawBleIndicator(int x, int y)
   }
 }
 
-//
-// Draw WiFi indicator
-//
 void drawWiFiIndicator(int x, int y)
 {
   int8_t status = getWiFiStatus();
-
-  // If need to draw WiFi icon...
   if(status || switchThemeEditor())
   {
     uint16_t color = (status>0) ? TH.rf_icon_conn : TH.rf_icon;
-
-    // For the editor, alternate between WiFi states every ~8 seconds
     if(switchThemeEditor())
       color = millis()&0x2000? TH.rf_icon_conn : TH.rf_icon;
 
@@ -68,21 +51,16 @@ void drawWiFiIndicator(int x, int y)
   }
 }
 
-//
-// Draw operation status
-//
 bool drawStatus(int x, int y)
 {
   if(statusLines[0][0] || statusLines[1][0])
   {
-    // Draw two lines of operation status
     spr.setTextDatum(TC_DATUM);
     spr.setTextColor(TH.rds_text);
     spr.drawString(statusLines[0], x, y, FONT_SMALL);
     spr.drawString(statusLines[1], x, y+17, FONT_SMALL);
     return(true);
   }
-
   return(false);
 }
 
@@ -97,29 +75,19 @@ static void drawTextBox(const char *text)
   spr.drawRoundRect(left, RDS_OFFSET_Y - 3, width, 28, 4, TH.menu_border);
 }
 
-//
-// Draw zoomed menu item
-//
 void drawZoomedMenu(const char *text)
 {
   if(!zoomMenu) return;
   drawTextBox(text);
 }
 
-//
-// Show overlay message in large letters
-//
 void drawMessage(const char *msg)
 {
   if(sleepOn()) return;
-
   drawTextBox(msg);
   spr.pushSprite(0, 0);
 }
 
-//
-// Draw band and mode indicators
-//
 void drawBandAndMode(const char *band, const char *mode, int x, int y)
 {
   spr.setTextDatum(TC_DATUM);
@@ -138,68 +106,56 @@ void drawBandAndMode(const char *band, const char *mode, int x, int y)
   spr.drawString(vfoIdx? "B" : "A", vfoX + 9, y + 8, FONT_SMALL);
 }
 
-//
-// Draw radio text
-//
 void drawRadioText(int y, int ymax)
 {
   const char *rt = getRadioText();
-
-  // Draw potentially multi-line radio text
   spr.setTextDatum(TC_DATUM);
   spr.setTextColor(TH.rds_text);
   for(; *rt && (y<ymax) ; y+=17, rt+=strlen(rt)+1)
     spr.drawString(rt, 160, y, FONT_SMALL);
 
-  // Show program info if we have it and there is enough space
   if((y<ymax) && *getProgramInfo())
     spr.drawString(getProgramInfo(), 160, y, FONT_SMALL);
 }
 
-//
-// Draw frequency
-//
 void drawFrequency(uint32_t freq, int x, int y, int ux, int uy, uint8_t hl)
 {
   struct Line { int x, y, w; };
 
   const Line hlDigitsFM[] =
   {
-    { x - 30 - 32 * 0 -  0, y + 28, 27 }, //         .01
-    { x - 30 - 32 * 0 - 16, y + 28, 27 + 16 }, //    .05
-    { x - 30 - 32 * 1 -  0, y + 28, 27 }, //         .10
-    { x - 30 - 32 * 1 - 22, y + 28, 27 + 22 }, //    .50
-    { x - 30 - 32 * 2 - 12, y + 28, 27 }, //        1.00
-    { x - 30 - 32 * 2 - 28, y + 28, 27 + 16 }, //   5.00
-    { x - 30 - 32 * 3 - 12, y + 28, 27 }, //       10.00
-    { x - 30 - 32 * 3 - 28, y + 28, 27 + 16 }, //  50.00
-    { x - 30 - 32 * 4 +  4, y + 28, 11 }, //      100.00
+    { x - 30 - 32 * 0 -  0, y + 28, 27 },
+    { x - 30 - 32 * 0 - 16, y + 28, 27 + 16 },
+    { x - 30 - 32 * 1 -  0, y + 28, 27 },
+    { x - 30 - 32 * 1 - 22, y + 28, 27 + 22 },
+    { x - 30 - 32 * 2 - 12, y + 28, 27 },
+    { x - 30 - 32 * 2 - 28, y + 28, 27 + 16 },
+    { x - 30 - 32 * 3 - 12, y + 28, 27 },
+    { x - 30 - 32 * 3 - 28, y + 28, 27 + 16 },
+    { x - 30 - 32 * 4 +  4, y + 28, 11 },
   };
 
   const Line hlDigitsAMSSB[] =
   {
-    { x + 12 + 14 * 2 -  0, y + 28, 12 }, //           .001
-    { x + 12 + 14 * 2 -  7, y + 28, 12 + 7 }, //       .005
-    { x + 12 + 14 * 1 -  0, y + 28, 12 }, //           .010
-    { x + 12 + 14 * 1 -  7, y + 28, 12 + 7 }, //       .050
-    { x + 12 + 14 * 0 -  0, y + 28, 12 }, //           .100
-    { x + 12 + 14 * 0 - 11, y + 28, 12 + 11 }, //      .500
-    { x - 30 - 32 * 0 -  0, y + 28, 27 }, //          1.000
-    { x - 30 - 32 * 0 - 16, y + 28, 27 + 16 }, //     5.000
-    { x - 30 - 32 * 1 -  0, y + 28, 27 }, //         10.000
-    { x - 30 - 32 * 1 - 16, y + 28, 27 + 16 }, //    50.000
-    { x - 30 - 32 * 2 -  0, y + 28, 27 }, //        100.000
-    { x - 30 - 32 * 2 - 16, y + 28, 27 + 16 }, //   500.000
-    { x - 30 - 32 * 3 -  0, y + 28, 27 }, //       1000.000
-    { x - 30 - 32 * 3 - 16, y + 28, 27 + 16 }, //  5000.000
-    { x - 30 - 32 * 4 -  0, y + 28, 27 }, //      10000.000
+    { x + 12 + 14 * 2 -  0, y + 28, 12 },
+    { x + 12 + 14 * 2 -  7, y + 28, 12 + 7 },
+    { x + 12 + 14 * 1 -  0, y + 28, 12 },
+    { x + 12 + 14 * 1 -  7, y + 28, 12 + 7 },
+    { x + 12 + 14 * 0 -  0, y + 28, 12 },
+    { x + 12 + 14 * 0 - 11, y + 28, 12 + 11 },
+    { x - 30 - 32 * 0 -  0, y + 28, 27 },
+    { x - 30 - 32 * 0 - 16, y + 28, 27 + 16 },
+    { x - 30 - 32 * 1 -  0, y + 28, 27 },
+    { x - 30 - 32 * 1 - 16, y + 28, 27 + 16 },
+    { x - 30 - 32 * 2 -  0, y + 28, 27 },
+    { x - 30 - 32 * 2 - 16, y + 28, 27 + 16 },
+    { x - 30 - 32 * 3 -  0, y + 28, 27 },
+    { x - 30 - 32 * 3 - 16, y + 28, 27 + 16 },
+    { x - 30 - 32 * 4 -  0, y + 28, 27 },
   };
 
-  // Top bit specifies if the digit selector is on
   bool selectOn = hl & 0x80;
   const struct Line *li;
-
-  // Lower 7 bits specify the selected digit
   hl &= 0x7F;
 
   spr.setTextDatum(MR_DATUM);
@@ -207,24 +163,17 @@ void drawFrequency(uint32_t freq, int x, int y, int ux, int uy, uint8_t hl)
 
   if(currentMode==FM)
   {
-    // Determine where underscore is located
     li = hl<ITEM_COUNT(hlDigitsFM)? &hlDigitsFM[hl] : 0;
-
-    // FM frequency
     spr.drawFloat(freq/1000000.0, 2, x, y, FONT_DIGITS);
     spr.setTextDatum(L_BASELINE);
     spr.setTextColor(TH.funit_text);
-    // Orbitron's M/H extend 17 pixels above the baseline.
     spr.drawString("MHz", ux, uy + 17);
   }
   else
   {
-    // Determine where underscore is located
     li = hl<ITEM_COUNT(hlDigitsAMSSB)? &hlDigitsAMSSB[hl] : 0;
-
     if(isSSB())
     {
-      // SSB frequency
       char text[32];
       sprintf(text, "%3.3lu", freq / 1000);
       spr.drawString(text, x, y, FONT_DIGITS);
@@ -234,20 +183,15 @@ void drawFrequency(uint32_t freq, int x, int y, int ux, int uy, uint8_t hl)
     }
     else
     {
-      // AM frequency
       spr.drawNumber(freq / 1000, x, y, FONT_DIGITS);
       spr.setTextDatum(ML_DATUM);
       spr.drawString(".000", 4+x, 17+y, FONT_LARGE);
     }
-
-    // SSB/AM frequencies are measured in kHz
     spr.setTextDatum(L_BASELINE);
     spr.setTextColor(TH.funit_text);
-    // The lowercase k extends 19 pixels above the baseline.
     spr.drawString("kHz", ux, uy + 19);
   }
 
-  // If drawing an underscore...
   if(li)
   {
     if(selectOn)
@@ -263,30 +207,19 @@ void drawFrequency(uint32_t freq, int x, int y, int ux, int uy, uint8_t hl)
   }
 }
 
-//
-// Draw tuner scale
-//
 void drawScale(uint32_t freq)
 {
-  // Scale pointer
   spr.fillTriangle(156, 120, 160, 130, 164, 120, TH.scale_pointer);
   spr.drawLine(160, 130, 160, 169, TH.scale_pointer);
 
   spr.setTextDatum(MC_DATUM);
   spr.setTextColor(TH.scale_text);
 
-  // Extra frequencies to draw outside the screen boundaries
-  // (ensures frequency numbers don't disappear at the edges)
   int16_t slack = 3;
-
-  // Scale offset
   const uint32_t step = currentMode == FM ? 100000 : 10000;
   int16_t offset = (uint64_t)(freq % step) * 8 / step + slack * 8;
-
-  // Start drawing frequencies from the left
   int64_t tickFreq = ((int64_t)(freq / step) - 20 - slack) * step;
 
-  // Get band edges
   const Band *band = getCurrentBand();
   uint32_t minFreq = band->minimumFreq;
   uint32_t maxFreq = band->maximumFreq;
@@ -323,9 +256,6 @@ void drawScale(uint32_t freq)
   }
 }
 
-//
-// Draw S-meter
-//
 void drawSMeter(int strength, int x, int y)
 {
   spr.drawTriangle(x + 1, y + 1, x + 11, y + 1, x + 6, y + 6, TH.smeter_icon);
@@ -342,22 +272,14 @@ void drawSMeter(int strength, int x, int y)
   }
 }
 
-//
-// Draw stereo indicator
-//
 void drawStereoIndicator(int x, int y, bool stereo)
 {
   if(stereo)
   {
-    // Split S-meter into two rows
     spr.fillRect(15 + x, 7 + y, 4 * 17 - 2, 2, TH.bg);
   }
-  // Add an "else" statement here to draw a mono indicator
 }
 
-//
-// Draw RDS station name (also CB channel, etc)
-//
 void drawStationName(const char *name, int x, int y)
 {
   spr.setTextDatum(TC_DATUM);
@@ -365,9 +287,6 @@ void drawStationName(const char *name, int x, int y)
   spr.drawString(name, x, y, FONT_LARGE);
 }
 
-//
-// Draw long (EIBI) station name
-//
 void drawLongStationName(const char *name, int x, int y)
 {
   int width = spr.textWidth(name, FONT_SMALL);
@@ -390,19 +309,12 @@ void drawLongStationName(const char *name, int x, int y)
   }
 }
 
-//
-// Draw scan graphs
-//
 void drawScanGraphs(uint32_t freq)
 {
-  // Scale offset
   const uint32_t step = currentMode == FM ? 100000 : 10000;
   int16_t offset = (uint64_t)(freq % step) * 8 / step;
-
-  // Start drawing frequencies from the left
   int64_t tickFreq = ((int64_t)(freq / step) - 20) * step;
 
-  // Get band edges
   const Band *band = getCurrentBand();
   uint32_t minFreq = band->minimumFreq;
   uint32_t maxFreq = band->maximumFreq;
@@ -436,22 +348,21 @@ void drawScanGraphs(uint32_t freq)
       }
     }
   }
-  // Scale pointer
   spr.fillTriangle(156, 125, 160, 130, 164, 125, TH.scale_pointer);
   spr.drawLine(160, 130, 160, 169, TH.scale_pointer);
 }
 
-//
-// Draw screen according to given command
-//
 void drawScreen()
 {
   if(sleepOn()) return;
 
-  // Clear screen buffer
   spr.fillSprite(TH.bg);
+  if(themeIdx > 0 && doki_wp_count > 0)
+  {
+    size_t wpIdx = (themeIdx - 1) % doki_wp_count;
+    spr.drawJpg(doki_wps[wpIdx], doki_wp_lens[wpIdx], 0, 0);
+  }
 
-  // About screen is a special case
   if(currentCmd==CMD_ABOUT)
   {
     drawAbout();
