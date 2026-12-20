@@ -8,7 +8,7 @@ on:
 
 jobs:
   build:
-    name: Build ATS-Mini ST7789
+    name: Build ATS-Mini Doki Edition
     runs-on: ubuntu-24.04
     permissions:
       contents: read
@@ -17,10 +17,41 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Prepare sketch folder
+      - name: Convert Wallpapers in High Quality
         run: |
+          pip install -q pillow
           mkdir -p ats-mini
           find . -maxdepth 1 -type f ! -name 'README.md' -exec cp {} ats-mini/ \;
+          python3 - << 'EOF'
+          import glob, io
+          from PIL import Image, ImageEnhance
+
+          files = sorted([f for f in glob.glob("wallpapers/*.*") if f.lower().endswith(('.png', '.jpg', '.jpeg', '.webp'))])
+          with open("ats-mini/DokiWallpapers.h", "w") as out:
+              out.write("#pragma once\n#include <stdint.h>\n#include <stddef.h>\n\n")
+              arrays = []
+              for idx, path in enumerate(files):
+                  img = Image.open(path).convert("RGB")
+                  tw, th = 320, 170
+                  ratio = max(tw / img.width, th / img.height)
+                  nw, nh = int(img.width * ratio), int(img.height * ratio)
+                  img = img.resize((nw, nh), Image.Resampling.LANCZOS)
+                  left = (nw - tw) // 2
+                  top = max(0, (nh - th) // 3)
+                  img = img.crop((left, top, left + tw, top + th))
+                  img = ImageEnhance.Brightness(img).enhance(0.82)
+                  buf = io.BytesIO()
+                  img.save(buf, format="JPEG", quality=92, subsampling=0)
+                  data = buf.getvalue()
+                  name = f"doki_wp_{idx}"
+                  out.write(f"const uint8_t {name}[] PROGMEM = {{")
+                  out.write(",".join(str(b) for b in data))
+                  out.write(f"}};\nconst size_t {name}_len = {len(data)};\n\n")
+                  arrays.append((name, f"{name}_len"))
+              out.write(f"const uint8_t* const doki_wps[] = {{{', '.join(a[0] for a in arrays)}}};\n")
+              out.write(f"const size_t doki_wp_lens[] = {{{', '.join(a[1] for a in arrays)}}};\n")
+              out.write(f"const size_t doki_wp_count = {len(arrays)};\n")
+          EOF
 
       - name: Compile firmware
         uses: arduino/compile-sketches@v1
@@ -42,5 +73,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           if-no-files-found: error
-          name: ats-mini-v4-st7789-binaries
+          name: ats-mini-doki-edition-binaries
           path: ats-mini/build/esp32.esp32.esp32s3/*.bin
