@@ -357,9 +357,9 @@ void drawScreen()
   if(sleepOn()) return;
 
   spr.fillSprite(TH.bg);
-  if(themeIdx > 0 && doki_wp_count > 0)
+  if(doki_wp_count > 0)
   {
-    size_t wpIdx = (themeIdx - 1) % doki_wp_count;
+    size_t wpIdx = themeIdx % doki_wp_count;
     spr.drawJpg(doki_wps[wpIdx], doki_wp_lens[wpIdx], 0, 0);
   }
 
