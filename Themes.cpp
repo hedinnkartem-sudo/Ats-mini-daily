@@ -5,7 +5,7 @@
 ColorTheme theme[] =
 {
   {
-    "Default",
+    "Default (No WP)",
     0x0000, 0xFFFF, 0xD69A, 0xF800,
     0xD69A, 0x07E0, 0xF800, 0x3186,
     0xF800, 0xD69A, 0xF800, 0x07E0,
@@ -17,189 +17,32 @@ ColorTheme theme[] =
     0xD69A, 0xFFFF, 0xF800, 0xC638,
     0x94B2, 0x0659, 0x07E0,
   },
-  {
-    "Natsuki Winter",
-    0x18E4, // bg: глубокий зимний вечерний серо-синий
-    0xFFDF, // text: снежно-белый
-    0xFCD6, // text_muted: нежно-розовый (волосы Нацуки)
-    0xFD20, // text_warn: тёплый свет окон
-    0xFCD6, // smeter_icon
-    0x7EBF, // smeter_bar: голубой шарф
-    0xFC94, // smeter_bar_plus: розовый
-    0x31A7, // smeter_bar_empty
-    0xFC94, // save_icon
-    0x7EBF, // stereo_icon
-    0xFC94, // rf_icon
-    0x7EBF, // rf_icon_conn
-    0xFFDF, // batt_voltage
-    0xFCD6, // batt_border
-    0x7EBF, // batt_full
-    0xF986, // batt_low
-    0x18E4, // batt_charge
-    0xFDE0, // batt_icon
-    0xFCD6, // band_text
-    0x7EBF, // mode_text
-    0xFCD6, // mode_border
-    0x2125, // box_bg
-    0xFCD6, // box_border
-    0xFFDF, // box_text
-    0xA148, // box_off_bg
-    0xFFDF, // box_off_text
-    0x2125, // menu_bg
-    0xFC94, // menu_border
-    0xFFDF, // menu_hdr
-    0xFCD6, // menu_item
-    0xFC94, // menu_hl_bg
-    0x18E4, // menu_hl_text
-    0x7EBF, // menu_param
-    0xFFDF, // freq_text: яркий белый
-    0xFCD6, // funit_text: розовый
-    0xFC94, // freq_hl
-    0xFDE0, // freq_hl_sel
-    0xFDE0, // rds_text: тёплый золотой свет окон
-    0xFFDF, // scale_text
-    0xFC94, // scale_pointer: розовая стрелка
-    0x6B6E, // scale_line
-    0x4229, // scan_grid
-    0x7EBF, // scan_snr
-    0xFC94, // scan_rssi
-  },
-  {
-    "Natsuki Autumn",
-    0x20C1, // bg: тёплый тёмно-осенний шоколад
-    0xFFBA, // text: тёплый кремовый
-    0xFCD6, // text_muted: розовый
-    0xF9A6, // text_warn: красный бант
-    0xFD66, // smeter_icon: золотая листва
-    0xFD66, // smeter_bar: золото осени
-    0xFC94, // smeter_bar_plus: розовый
-    0x4182, // smeter_bar_empty
-    0xFC94, // save_icon
-    0xFD66, // stereo_icon
-    0xF9A6, // rf_icon
-    0xFD66, // rf_icon_conn
-    0xFFBA, // batt_voltage
-    0xFD66, // batt_border
-    0xFD66, // batt_full
-    0xF9A6, // batt_low
-    0x20C1, // batt_charge
-    0xFD66, // batt_icon
-    0xFCD6, // band_text
-    0xFD66, // mode_text
-    0xFD66, // mode_border
-    0x2902, // box_bg
-    0xFD66, // box_border
-    0xFFBA, // box_text
-    0x8882, // box_off_bg
-    0xFFBA, // box_off_text
-    0x2902, // menu_bg
-    0xFC94, // menu_border
-    0xFFBA, // menu_hdr
-    0xFCD6, // menu_item
-    0xFD66, // menu_hl_bg
-    0x20C1, // menu_hl_text
-    0xFCD6, // menu_param
-    0xFFBA, // freq_text
-    0xFC94, // funit_text
-    0xFD66, // freq_hl
-    0xF9A6, // freq_hl_sel
-    0xFCD6, // rds_text
-    0xFFBA, // scale_text
-    0xFC94, // scale_pointer
-    0x72A4, // scale_line
-    0x4A03, // scan_grid
-    0xFD66, // scan_snr
-    0xFC94, // scan_rssi
-  },
-  {
-    "Just Monika",
-    0x1861, // bg: закатная классная комната
-    0xFFBA, // text: тёплый свет
-    0xE5B2, // text_muted: каштаново-золотой
-    0xF986, // text_warn
-    0x37E9, // smeter_icon: изумрудные глаза Моники
-    0x37E9, // smeter_bar: изумрудный
-    0xFD66, // smeter_bar_plus: закатное золото
-    0x3902, // smeter_bar_empty
-    0xFD66, // save_icon
-    0x37E9, // stereo_icon
-    0xF986, // rf_icon
-    0x37E9, // rf_icon_conn
-    0xFFBA, // batt_voltage
-    0xFD66, // batt_border
-    0x37E9, // batt_full
-    0xF986, // batt_low
-    0x1861, // batt_charge
-    0xFD66, // batt_icon
-    0xFD66, // band_text
-    0x37E9, // mode_text
-    0xFD66, // mode_border
-    0x20A1, // box_bg
-    0xFD66, // box_border
-    0xFFBA, // box_text
-    0x7861, // box_off_bg
-    0xFFBA, // box_off_text
-    0x20A1, // menu_bg
-    0xFD66, // menu_border
-    0xFFBA, // menu_hdr
-    0xE5B2, // menu_item
-    0x37E9, // menu_hl_bg
-    0x1861, // menu_hl_text
-    0xFD66, // menu_param
-    0xFFBA, // freq_text
-    0xFD66, // funit_text
-    0x37E9, // freq_hl
-    0xFD66, // freq_hl_sel
-    0x37E9, // rds_text
-    0xFFBA, // scale_text
-    0x37E9, // scale_pointer
-    0x6A43, // scale_line
-    0x4162, // scan_grid
-    0x37E9, // scan_snr
-    0xFD66, // scan_rssi
-  },
-  {
-    "Bluesky",
-    0x2293, 0xFFFF, 0xD69A, 0xF800,
-    0xD69A, 0x07E0, 0xF800, 0x3AF3,
-    0xF800, 0xD69A, 0xF800, 0x07E0,
-    0xFFFF, 0xFFFF, 0x07E0, 0xF800, 0x2293, 0xFFE0,
-    0xD69A, 0xD69A, 0xD69A,
-    0x2293, 0xD69A, 0xD69A, 0xF800, 0xBEDF,
-    0x2293, 0xF800, 0xFFFF, 0xBEDF, 0xD69A, 0x2293, 0xBEDF,
-    0xFFFF, 0xD69A, 0xF800, 0xFFE0,
-    0xD69A, 0xFFFF, 0xF800, 0xC638,
-    0x94B2, 0x07FF, 0x07E0,
-  },
-  {
-    "Night",
-    0x0000, 0xD986, 0xB925, 0xF800,
-    0xB925, 0x8925, 0xF800, 0x2104,
-    0xF800, 0xB925, 0xF800, 0x8925,
-    0xD986, 0xD986, 0x8925, 0xF800, 0x0000, 0xF800,
-    0xB925, 0xB925, 0xB925,
-    0x0000, 0xB925, 0xB925, 0x70C3, 0xD986,
-    0x0000, 0xF800, 0xD986, 0xF800, 0xD986, 0x0000, 0xD986,
-    0xD986, 0xB925, 0xF800, 0xD986,
-    0xB925, 0xD986, 0xF800, 0xB925,
-    0x8925, 0x8925, 0xF800,
-  },
-  {
-    "Bruce Night",
-    0x0000, 0xFFFF, 0x8410, 0xF800,
-    0xBDF7, 0x07E0, 0x07E0, 0x3186,
-    0x07E0, 0xBDF7, 0x07E0, 0x07E0,
-    0xFFFF, 0xFFFF, 0x07E0, 0xF800, 0x0000, 0x07E0,
-    0x07E0, 0x07E0, 0x07E0,
-    0x0000, 0x07E0, 0xFFFF, 0x3186, 0xFFFF,
-    0x0000, 0x07E0, 0x07E0, 0xBDF7, 0x07E0, 0x0000, 0x07E0,
-    0xFFFF, 0x07E0, 0x07E0, 0xBDF7,
-    0xFFFF, 0xBDF7, 0x07E0, 0x3186,
-    0x3186, 0x07E0, 0x07E0,
-  },
+  #define DOKI_THEME(NAME, ACCENT, SEC) { \
+    NAME, \
+    0x1082, 0xFFFF, ACCENT, 0xF9A6, \
+    ACCENT, SEC,    ACCENT, 0x3186, \
+    ACCENT, SEC,    0xF9A6, SEC, \
+    0xFFFF, ACCENT, SEC,    0xF9A6, 0x1082, 0xFDE0, \
+    ACCENT, SEC,    ACCENT, \
+    0x18E3, ACCENT, 0xFFFF, 0x8882, 0xFFFF, \
+    0x18E3, ACCENT, 0xFFFF, ACCENT, ACCENT, 0x1082, SEC, \
+    0xFFFF, ACCENT, ACCENT, 0xFDE0, \
+    0xFDE0, 0xFFFF, ACCENT, 0x9CD3, \
+    0x52AA, SEC,    ACCENT \
+  }
+  DOKI_THEME("Doki WP 1",  0xFC94, 0x7EBF),
+  DOKI_THEME("Doki WP 2",  0xFD66, 0xFC94),
+  DOKI_THEME("Doki WP 3",  0xF81F, 0xFD66),
+  DOKI_THEME("Doki WP 4",  0x37E9, 0x7EBF),
+  DOKI_THEME("Doki WP 5",  0xFD20, 0xC81F),
+  DOKI_THEME("Doki WP 6",  0x5DFF, 0x9CD3),
+  DOKI_THEME("Doki WP 7",  0xF9A6, 0x7EBF),
+  DOKI_THEME("Doki WP 8",  0xFD66, 0x07E0),
+  DOKI_THEME("Doki WP 9",  0xFDE0, 0xFC94),
+  DOKI_THEME("Doki WP 10", 0x37E9, 0xE5B2),
 };
 
-uint8_t themeIdx = 1; // Natsuki Winter по умолчанию!
+uint8_t themeIdx = 1;
 int getTotalThemes() { return(ITEM_COUNT(theme)); }
 
 bool switchThemeEditor(int8_t state)
