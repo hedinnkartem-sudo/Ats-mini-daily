@@ -26,7 +26,7 @@ jobs:
           import glob, io
           from PIL import Image, ImageEnhance
 
-          files = sorted([f for f in glob.glob("wallpapers/*.*") if f.lower().endswith(('.png', '.jpg', '.jpeg', '.webp'))])
+          files = sorted([f for f in glob.glob("**/*.*", recursive=True) if f.lower().endswith(('.png', '.jpg', '.jpeg', '.webp')) and not f.startswith('ats-mini')])
           with open("ats-mini/DokiWallpapers.h", "w") as out:
               out.write("#pragma once\n#include <stdint.h>\n#include <stddef.h>\n\n")
               arrays = []
@@ -51,6 +51,7 @@ jobs:
               out.write(f"const uint8_t* const doki_wps[] = {{{', '.join(a[0] for a in arrays)}}};\n")
               out.write(f"const size_t doki_wp_lens[] = {{{', '.join(a[1] for a in arrays)}}};\n")
               out.write(f"const size_t doki_wp_count = {len(arrays)};\n")
+          print(f"Found and converted {len(arrays)} wallpapers!")
           EOF
 
       - name: Compile firmware
